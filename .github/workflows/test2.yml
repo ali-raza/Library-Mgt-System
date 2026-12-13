@@ -1,66 +1,58 @@
-name: Multi-Stage Pipeline
+name: First Practice
 
 on:
-  push:
-    branches: [main]
-  workflow_dispatch:
-    inputs:
-      crash:
-        description: "Crash the deployment to test rollback"
-        type: boolean
-        default: false
-
+    push:
+        branches:
+            - main
 jobs:
-  starting-point:
-    name: Starting point
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Pipeline started"
+    starting-point:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Welcome Message
+              run: echo "Starting Here"
 
-  component-a:
-    name: Stage Component A
-    needs: starting-point
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Building Component A"
+    stage-component-a:
+        needs: starting-point
+        runs-on: ubuntu-latest
+        steps:
+            - name: Component A
+              run: echo "Component A"
 
-  component-b:
-    name: Stage Component B
-    needs: starting-point
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Building Component B"
+    stage-component-b:
+        needs: starting-point
+        runs-on: ubuntu-latest
+        steps:
+            - name: Component b
+              run: echo "Component b"
 
-  component-c:
-    name: Stage Component C
-    needs: starting-point
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Building Component C"
+    stage-component-c:
+        needs: starting-point
+        runs-on: ubuntu-latest
+        steps:
+            - name: Component c
+              run: echo "Component c"
 
-  produce-artifacts:
-    name: Produce artifacts
-    needs: [component-a, component-b, component-c]
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Producing artifacts"
+    produce-artifacts:
+        needs: [stage-component-a, stage-component-b, stage-component-c]
+        runs-on: ubuntu-latest
+        steps:
+            - name: Produce artifacts
+              run: |
+                echo "Producing artifacts"
+                exit 1
 
-  deploy:
-    name: Deploy application
-    needs: produce-artifacts
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Deploying application"
-      - name: Simulate crash
-        if: inputs.crash
-        run: |
-          echo "Deployment crashed!"
-          exit 1
+    Deploy-Application:
+        needs: produce-artifacts
+        runs-on: ubuntu-latest
+        steps:
+            - name: Deploy Application
+              run: echo "Deploy Application"
 
-  rollback:
-    name: Rolling back
-    needs: [produce-artifacts, deploy]
-    if: failure()   # runs if any earlier job fails
-    runs-on: ubuntu-latest
-    steps:
-      - run: echo "Rolling back"
+    Rolling-back:
+        needs: produce-artifacts
+        runs-on: ubuntu-latest
+        if:
+            failure()
+        steps:
+            - name: Rolling back
+              run: echo "Rolling-back"
