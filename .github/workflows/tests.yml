@@ -2,7 +2,7 @@ name: Multi-Stage Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [dev]
   workflow_dispatch:
 
 jobs:
