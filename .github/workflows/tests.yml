@@ -1,16 +1,56 @@
-name: Tests
+name: Multi-Stage Pipeline
+
 on:
-  pull_request:
-    branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
+
 jobs:
-  pytest:
+  starting-point:
+    name: Starting point
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - run: pip install pytest
-      - run: python -m pytest -v
+      - run: echo "Pipeline started"
+
+  component-a:
+    name: Stage Component A
+    needs: starting-point
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Building Component A"
+
+  component-b:
+    name: Stage Component B
+    needs: starting-point
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Building Component B"
+
+  component-c:
+    name: Stage Component C
+    needs: starting-point
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Building Component C"
+
+  produce-artifacts:
+    name: Produce artifacts
+    needs: [component-a, component-b, component-c]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Producing artifacts"
+
+  deploy:
+    name: Deploy application
+    needs: produce-artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Deploying application"
+
+  rollback:
+    name: Rolling back
+    needs: produce-artifacts
+    if: failure()   # skipped when all earlier jobs succeed
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Rolling back"
