@@ -3,7 +3,7 @@ name: First Practice
 on:
     push:
         branches:
-            - main
+            - dev
 jobs:
     starting-point:
         runs-on: ubuntu-latest
