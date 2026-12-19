@@ -36,7 +36,7 @@ jobs:
   produce-artifacts:
     name: Produce artifacts
     needs: [component-a, component-b, component-c]
-    runs-on: ubunt-latest
+    runs-on: ubuntu-latest
     steps:
       - run: echo "Producing artifacts"
 
@@ -49,8 +49,9 @@ jobs:
 
   rollback:
     name: Rolling back
-    needs: deploy
+    needs: produce-artifacts
     if: failure()   # skipped when all earlier jobs succeed
     runs-on: ubuntu-latest
     steps:
       - run: echo "Rolling back"
+      
