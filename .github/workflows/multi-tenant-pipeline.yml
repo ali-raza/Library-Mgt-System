@@ -1,0 +1,63 @@
+name: IB Planning Multi-Tenant Pipeline
+
+on:
+  push:
+    branches: [dev,main]
+  workflow_dispatch:
+
+jobs:
+  # ---------- Build stage (3 parallel jobs) ----------
+  ui-build:
+    name: UI Build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Building UI"
+
+  backend-build:
+    name: Backend Build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Building Backend"
+
+  engine-build:
+    name: Engine Build
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "Building Engine"
+
+  # ---------- Tenant 1: DEV -> QA -> Production ----------
+  deploy-dev-tenant1:
+    name: Deploy to DEV (Tenant 1)
+    needs: [ui-build, backend-build, engine-build]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IB Planning Deployment - DEV - Tenant 1"
+
+  deploy-qa-tenant1:
+    name: Deploy to QA (Tenant 1)
+    needs: deploy-dev-tenant1
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IB Planning Deployment - QA - Tenant 1"
+
+  deploy-prod-tenant1:
+    name: Deploy to Production (Tenant 1)
+    needs: deploy-qa-tenant1
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IB Planning Deployment - Production - Tenant 1"
+
+  # ---------- Tenant 2: DEV -> QA ----------
+  deploy-dev-tenant2:
+    name: Deploy to DEV (Tenant 2)
+    needs: [ui-build, backend-build, engine-build]
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IB Planning Deployment - DEV - Tenant 2"
+
+  deploy-qa-tenant2:
+    name: Deploy to QA (Tenant 2)
+    needs: deploy-dev-tenant2
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "IB Planning Deployment - QA - Tenant 2"
